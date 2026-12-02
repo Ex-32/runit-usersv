@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+
+# sanity checks
+if [ "$0" = 'bash' ]; then
+  echo 'ERROR: do not attmept to source this script' 1>&2
+  exit 1
+fi
+
+if [ -z "$XDG_RUNTIME_DIR" ]; then
+  echo 'ERROR: $XDG_RUNTIME_DIR not set' 1>&2
+  exit 1
+fi
+
+# script internal variables
+SCRIPT_DIR="$(dirname "$(realpath "$0")")"
+RUNSVDIR_PATH="${SCRIPT_DIR}/../service"
+LOGGER_BIN="$(realpath "${SCRIPT_DIR}/usersv_logger")"
+LOG_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/usersv_logs"
+
+# used by services to set or load env vars
+export USERSV_ENV_DIR="${XDG_RUNTIME_DIR}/usersv/env"
+
+# runtime supervision state directory
+export USERSV_SUPERVISE="${XDG_RUNTIME_DIR}/usersv/supervise"
+
+# this boot's log directory
+export USERSV_LOG_DIR="${LOG_DIR}/boot_$(date -u -d "@$(sed -nE 's/^btime ([0-9]+)$/\1/p' /proc/stat)" '+%Y%m%d_%H%M%S')"
+
+# create dirs if needed
+mkdir -p "${USERSV_SUPERVISE}" "${USERSV_ENV_DIR}" "${USERSV_LOG_DIR}"
+
+# convienent "current" symlink to this boot's log dir
+ln -sf "$USERSV_LOG_DIR" "$LOG_DIR/current"
+
+# dynamically populate the supervision directory and logger binary symlinks
+for service in "${RUNSVDIR_PATH}"/*; do
+  name="$(basename "$service")"
+
+  # create log dir and symlink logger
+  mkdir -p "$service/log"
+  ln -sf "${LOGGER_BIN}" "${service}/log/run"
+
+  # symlink runtime supervision directories
+  dir_path="${USERSV_SUPERVISE}/${name}"
+  log_dir_path="${dir_path}.log"
+  mkdir -p "${dir_path}" "${log_dir_path}"
+  ln -sf "${dir_path}" "${service}/supervise"
+  ln -sf "${log_dir_path}" "${service}/log/supervise"
+done
+
+# start supervision suite
+exec runsvdir "$RUNSVDIR_PATH"

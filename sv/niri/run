@@ -1,0 +1,7 @@
+#!/usr/bin/env -S execlineb -P
+fdmove -c 2 1
+if { sv check ../dbus }
+importas home HOME
+importas envdir USERSV_ENV_DIR
+chpst -C $home -e $envdir
+niri --session

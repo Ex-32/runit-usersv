@@ -1,0 +1,9 @@
+#!/usr/bin/env -S execlineb -P
+fdmove -c 2 1
+importas envdir USERSV_ENV_DIR
+importas home HOME
+chpst -e $envdir
+rclone mount copyparty: ${home}/copyparty
+  --vfs-cache-mode writes
+  --allow-other
+  --dir-cache-time 30s

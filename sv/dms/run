@@ -1,0 +1,6 @@
+#!/usr/bin/env -S execlineb -P
+fdmove -c 2 1
+if { sv check ../niri }
+importas envdir USERSV_ENV_DIR
+chpst -e $envdir
+dms run

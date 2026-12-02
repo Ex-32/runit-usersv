@@ -1,0 +1,6 @@
+#!/usr/bin/env -S execlineb -P
+fdmove -c 2 1
+gnome-keyring-daemon 
+  --foreground
+  --replace
+  --components=secrets

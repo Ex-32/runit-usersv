@@ -1,0 +1,12 @@
+#!/bin/sh
+
+envs='WAYLAND_DISPLAY DISPLAY NIRI_SOCKET XAUTHORITY'
+
+set_env() {
+  val=$(eval 'echo $'$1)
+  echo $val >"$USERSV_ENV_DIR/$1"
+}
+
+for e in $envs; do
+  set_env $e
+done

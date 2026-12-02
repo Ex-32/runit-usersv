@@ -1,0 +1,6 @@
+
+service/**
+!service/.gitkeep
+
+sv/*/log/run
+supervise

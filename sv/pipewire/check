@@ -1,0 +1,4 @@
+#!/usr/bin/env -S execlineb -P
+redirfd -w 1 /dev/null
+redirfd -w 2 /dev/null
+pw-metadata

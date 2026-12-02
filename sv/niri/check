@@ -1,0 +1,5 @@
+#!/usr/bin/env -S execlineb -P
+importas envdir USERSV_ENV_DIR
+chpst -e $envdir
+importas sock NIRI_SOCKET
+test -S $sock
