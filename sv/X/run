@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+
+set_env() {
+  val=$(eval 'echo $'$1)
+  echo $val >"$USERSV_ENV_DIR/$1"
+}
+
+d=0
+while true; do
+  [ -e "/tmp/.X$d-lock" -o -S "/tmp/.X11-unix/X$d" ] || break
+  d=$(($d + 1))
+done
+
+export DISPLAY=":$d"
+export XAUTHORITY="$XDG_RUNTIME_DIR/Xauthority"
+
+set_env DISPLAY
+set_env XAUTHORITY
+
+umask 077
+: > "$XAUTHORITY"
+cookie=$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')
+xauth -f "$XAUTHORITY" add :0 . "$cookie"
+
+exec X "$DISPLAY" vt1 -auth "$XAUTHORITY" -nolisten tcp -noreset -keeptty
