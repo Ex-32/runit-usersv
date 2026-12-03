@@ -1,6 +1,7 @@
 #!/usr/bin/env -S execlineb -P
 fdmove -c 2 1
 if { sv check ../X }
+importas home HOME
 importas envdir USERSV_ENV_DIR
-chpst -e $envdir
+chpst -C $home -e $envdir
 xmonad

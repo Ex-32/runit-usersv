@@ -22,4 +22,6 @@ umask 077
 cookie=$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')
 xauth -f "$XAUTHORITY" add :0 . "$cookie"
 
-exec X "$DISPLAY" vt1 -auth "$XAUTHORITY" -nolisten tcp -noreset -keeptty
+vt=$(fgconsole 2> /dev/null || true)
+[ -n "$vt" ] || vt="${XDG_VTNR:-1}"
+exec X "$DISPLAY" "vt$vt" -auth "$XAUTHORITY" -nolisten tcp -noreset -keeptty

@@ -2,4 +2,4 @@
 importas envdir USERSV_ENV_DIR
 chpst -e $envdir
 importas display DISPLAY
-test -z $display
+test -n $display
