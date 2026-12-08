@@ -29,9 +29,6 @@ export USERSV_LOG_DIR="${LOG_DIR}/boot_$(date -u -d "@$(sed -nE 's/^btime ([0-9]
 # create dirs if needed
 mkdir -p "${USERSV_SUPERVISE}" "${USERSV_ENV_DIR}" "${USERSV_LOG_DIR}"
 
-# convienent "current" symlink to this boot's log dir
-ln -sf "$USERSV_LOG_DIR" "$LOG_DIR/current"
-
 # dynamically populate the supervision directory and logger binary symlinks
 for service in "${RUNSVDIR_PATH}"/*; do
   name="$(basename "$service")"
